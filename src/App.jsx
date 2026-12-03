@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AndroidLogo,
-  DownloadSimple,
   EnvelopeSimple,
   GithubLogo,
   LinkedinLogo,
@@ -10,22 +8,20 @@ const OverviewInsights = lazy(() => import('./components/OverviewInsights.jsx'))
 const MoodPage = lazy(() => import('./MoodPage.jsx'));
 import { QuickCapture } from './PlannerEnhancements.jsx';
 import { api, clearApiCache, localDateKey } from './api.js';
-import AndroidDownloadBanner from './components/AndroidDownloadBanner.jsx';
+import AccountEntry from './components/AccountEntry.jsx';
 import SyncButton from './components/SyncButton.jsx';
 import ManageTasksPage from './pages/ManageTasksPage.jsx';
 import RoutineLibrary from './pages/RoutineLibrary.jsx';
 import PlanningPage from './pages/PlanningPage.jsx';
 import WorkspaceShell from './WorkspaceShell.jsx';
 import OverviewDashboard from './OverviewDashboard.jsx';
+const StudyPage = lazy(() => import('./pages/StudyPage.jsx'));
+const StudyChatPage = lazy(() => import('./pages/StudyChatPage.jsx'));
 
 const initialTasks = [];
 const projectUrl = 'https://github.com/Aikansh-Official/TRACKER';
-const androidReleaseTag = 'android-v2.1.1';
-const androidDownloadsUrl = `${projectUrl}/releases/tag/${androidReleaseTag}`;
-const legacyAndroidUrl = `${projectUrl}/releases/tag/android-v1.0.0`;
-const kotlinApkUrl = `${projectUrl}/releases/download/${androidReleaseTag}/TRACKER-Kotlin-release.apk`;
 const normalizePage = page => ['Today', 'Calendar'].includes(page) ? 'Plan' : page === 'Insights' ? 'Overview' : page;
-const pageNames = ['Overview', 'Plan', 'Today', 'Routines', 'Mood', 'Calendar', 'Insights', 'Pending', 'Archive', 'About'];
+const pageNames = ['Overview', 'Plan', 'Today', 'Subjects', 'Chat', 'Routines', 'Mood', 'Calendar', 'Insights', 'Pending', 'Archive', 'About'];
 const isTaskComplete = task => task.done || (task.kind === 'quantity' && task.value >= task.target);
 const storedValue = (key, fallback = '') => {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -68,10 +64,11 @@ export default function App() {
   const [allRoutines, setAllRoutines] = useState([]);
   const [allSpecialTasks, setAllSpecialTasks] = useState([]);
   const [now, setNow] = useState(new Date());
-  const [dark, setDark] = useState(() => storedValue('tracker-theme', 'dark') === 'dark');
+  const [dark, setDark] = useState(() => storedValue('tracker-theme', 'light') === 'dark');
   const [showModal, setShowModal] = useState(false);
   const [notice, setNotice] = useState('');
   const [authMessage, setAuthMessage] = useState('');
+  const [studySubject, setStudySubject] = useState(null);
   const [celebration, setCelebration] = useState(null);
   const [nav, setNav] = useState(() => { const saved = window.location.hash.slice(1); return pageNames.includes(saved) ? normalizePage(saved) : 'Plan'; });
   const [form, setForm] = useState(newRoutineForm);
@@ -81,6 +78,7 @@ export default function App() {
     Object.keys(readVersions.current).forEach(key => { readVersions.current[key] += 1; });
     setTasks([]); setAllRoutines([]); setAllSpecialTasks([]); setPendingCount(0);
     setInsights(null); setMoodData(null); setMoodEntry(null);
+    setStudySubject(null);
     setDashboardError(''); setLibraryError(''); setInsightsError('');
   }, [token]);
 
@@ -107,16 +105,13 @@ export default function App() {
   useEffect(() => {
     if (!token) return;
     const refresh = () => {
-      if (document.visibilityState !== 'visible') return;
       clearApiCache();
       loadDashboard();
       loadLibrary();
       if (nav === 'Overview' || nav === 'Plan') loadInsights();
     };
-    document.addEventListener('visibilitychange', refresh);
     window.addEventListener('online', refresh);
-    const timer = setInterval(refresh, 30000);
-    return () => { document.removeEventListener('visibilitychange', refresh); window.removeEventListener('online', refresh); clearInterval(timer); };
+    return () => window.removeEventListener('online', refresh);
   }, [token, nav]);
   useEffect(() => {
     if (token) window.location.hash = nav;
@@ -127,7 +122,7 @@ export default function App() {
     localStorage.setItem('tracker-theme', dark ? 'dark' : 'light');
     // Authentication is intentionally a light surface even when the signed-in workspace remembers dark mode.
     document.documentElement.style.colorScheme = token && dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token && dark ? '#171816' : '#efeee9');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token && dark ? '#17141e' : '#f6f4fa');
   }, [dark, token]);
   useEffect(() => {
     const expireSession = event => {
@@ -262,7 +257,7 @@ export default function App() {
   };
 
   const finishAuthentication = ({ token: newToken, user: newUser }) => { localStorage.setItem('tracker-token', newToken); localStorage.setItem('tracker-user', JSON.stringify(newUser)); setAuthMessage(''); setUser(newUser); setToken(newToken); setNav('Plan'); };
-  if (!token) return <SiteFrame><AuthScreen onAuthenticated={finishAuthentication} initialError={authMessage} initialMode={authMessage ? 'login' : 'register'} /></SiteFrame>;
+  if (!token) return <AccountEntry onAuthenticated={finishAuthentication} initialError={authMessage}/>;
   const openComposer = () => { setFormError(''); setShowModal(true); };
   const openTaskEditor = () => { setPlanCreateRequest(Date.now()); setNav('Plan'); };
   const signOut = () => {
@@ -274,7 +269,20 @@ export default function App() {
     window.location.reload();
   };
   const modal = showModal && <RoutineComposer form={form} setForm={setForm} error={formError} busy={composerBusy} dark={dark} onSubmit={createTask} onClose={() => !composerLock.current && setShowModal(false)} />;
-  const overlays = page => <WorkspaceShell active={nav} onNavigate={page => setNav(normalizePage(page))} dark={dark} onTheme={() => setDark(value => !value)} onSignOut={signOut} user={user}><SiteFrame dark={dark} showFooter={false}><Suspense fallback={<main className="page-loading" role="status">Opening {nav.toLowerCase()}…</main>}>{page}</Suspense>{nav !== 'Plan' && nav !== 'Today' && nav !== 'About' && <QuickCapture token={token} dark={dark} onChanged={refreshCalendar} notify={setNotice}/>}{nav !== 'About' && <SyncButton onSync={syncWorkspace} raised={nav !== 'Plan'}/>}{celebration && <Celebration key={celebration.id} celebration={celebration}/>} {notice && <div className="toast" role="status">{notice}</div>}{modal}</SiteFrame></WorkspaceShell>;
+  const showPlanningTools = ['Overview', 'Routines', 'Mood', 'Pending', 'Archive'].includes(nav);
+  const overlays = page => <WorkspaceShell active={nav} onNavigate={page => setNav(normalizePage(page))} dark={dark} onTheme={() => setDark(value => !value)} onSignOut={signOut} user={user}
+    tools={!['About', 'Subjects', 'Chat'].includes(nav) ? <SyncButton onSync={syncWorkspace}/> : null}>
+    <div className={dark ? 'site-frame dark' : 'site-frame'}>
+      <Suspense fallback={<main className="page-loading" role="status">Opening {nav.toLowerCase()}…</main>}>{page}</Suspense>
+      {showPlanningTools && <QuickCapture token={token} dark={dark} onChanged={refreshCalendar} notify={setNotice}/>}
+      {celebration && <Celebration key={celebration.id} celebration={celebration}/>}
+      {notice && <div className="toast" role="status">{notice}</div>}
+      {modal}
+    </div>
+  </WorkspaceShell>;
+  const openStudyPage = (page, subject = null) => { setStudySubject(subject); setNav(page); };
+  if (nav === 'Subjects') return overlays(<StudyPage key={token} token={token} initialSubject={studySubject} onOpenChat={subject => openStudyPage('Chat', subject)}/>);
+  if (nav === 'Chat') return overlays(<StudyChatPage key={token} token={token} initialSubject={studySubject} onOpenSubjects={subject => openStudyPage('Subjects', subject)}/>);
   if (nav === 'About') return overlays(<main className="workspace-page"><header className="workspace-heading"><div><h1>About TRACKER</h1></div></header><SiteFooter/></main>);
   if (nav === 'Overview') return overlays(<OverviewDashboard tasks={tasks} percent={percent} pendingCount={pendingCount} insights={insights} loading={insightsLoading} error={insightsError} user={user} tasksLoading={loading} tasksError={dashboardError} onRetryTasks={loadDashboard} onToggle={toggle} onNavigate={page => setNav(normalizePage(page))} onAdd={openTaskEditor} onRetry={loadInsights}><Suspense fallback={<p role="status">Loading insights…</p>}><OverviewInsights data={insights} loading={insightsLoading} error={insightsError} dark={dark} onBack={openComposer} onRetry={loadInsights}/></Suspense></OverviewDashboard>);
   if (nav === 'Plan' || nav === 'Today') return overlays(<PlanningPage createRequest={planCreateRequest} onCreateHandled={() => setPlanCreateRequest(0)} onSkip={skipRoutine} dailyScores={insights?.daily || []} token={token} tasks={allSpecialTasks} routines={allRoutines} todayTasks={tasks} loading={libraryLoading} loadError={libraryError} onRetry={loadLibrary} dark={dark} onChanged={refreshCalendar} notify={setNotice} onToggle={toggle} onIncrease={increase} onDecrease={decrease} onNavigate={page => setNav(normalizePage(page))}/>);
@@ -289,12 +297,17 @@ export default function App() {
 
 
 function SiteFooter() {
-  return <footer className="site-footer"><div className="site-footer-inner"><section className="site-footer-about" aria-labelledby="footer-about"><div className="site-footer-brand"><span className="brand-mark">✦</span><strong>TRACKER</strong></div><h2 id="footer-about">About and support</h2><p>TRACKER is a productivity workspace created by Aikansh Katiyar. Open-source contributions are welcome.</p><a className="footer-contribute" href={`${projectUrl}/issues`} target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18} weight="bold"/>Contribute or request support</a></section><section className="site-footer-links" aria-labelledby="footer-connect"><h2 id="footer-connect">Developer</h2><a href="https://www.linkedin.com/in/aikansh-katiyar-975663305/" target="_blank" rel="noreferrer"><LinkedinLogo aria-hidden="true" size={18} weight="bold"/>LinkedIn</a><a href="mailto:aikanshkatiyar@gmail.com"><EnvelopeSimple aria-hidden="true" size={18} weight="bold"/>aikanshkatiyar@gmail.com</a><a href="https://github.com/Aikansh-Official" target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18} weight="bold"/>GitHub</a></section><section className="site-footer-downloads" aria-labelledby="footer-downloads"><h2 id="footer-downloads">Android downloads</h2><p>Plan offline and sync with your website account.</p><a href={kotlinApkUrl}><AndroidLogo aria-hidden="true" size={18} weight="fill"/><span><strong>Download Android app</strong><small>Kotlin · version 2.1.1</small></span><DownloadSimple aria-hidden="true" size={18} weight="bold"/></a><a href={legacyAndroidUrl}>Older releases (legacy sync)</a></section></div><div className="site-footer-bottom"><span>© {new Date().getFullYear()} Aikansh Katiyar</span><a href={projectUrl} target="_blank" rel="noreferrer">View source on GitHub</a></div></footer>;
+  return <footer className="site-footer"><div className="site-footer-inner">
+    <section className="site-footer-about" aria-labelledby="footer-about">
+      <h2 id="footer-about">About and support</h2>
+      <p>TRACKER is a planning and study workspace created by Aikansh Katiyar.</p>
+      <a className="footer-contribute" href="/examwithease/privacy/">ExamWithEase privacy and sync</a>
+      <a className="footer-contribute" href={`${projectUrl}/issues`} target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18}/> Request support</a>
+    </section>
+    <section className="site-footer-links" aria-labelledby="footer-connect"><h2 id="footer-connect">Developer</h2><a href="https://www.linkedin.com/in/aikansh-katiyar-975663305/" target="_blank" rel="noreferrer"><LinkedinLogo aria-hidden="true" size={18}/>LinkedIn</a><a href="mailto:aikanshkatiyar@gmail.com"><EnvelopeSimple aria-hidden="true" size={18}/>aikanshkatiyar@gmail.com</a><a href="https://github.com/Aikansh-Official" target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18}/>GitHub</a></section>
+  </div><div className="site-footer-bottom"><span>© {new Date().getFullYear()} Aikansh Katiyar</span><a href={projectUrl} target="_blank" rel="noreferrer">View source on GitHub</a></div></footer>;
 }
 
-function SiteFrame({ children, dark = false, showFooter = true }) {
-  return <div className={dark ? 'site-frame dark' : 'site-frame'}><AndroidDownloadBanner href={androidDownloadsUrl}/>{children}{showFooter && <SiteFooter/>}</div>;
-}
 
 function Celebration({ celebration }) {
   const isDay = celebration.kind === 'day';
@@ -319,11 +332,4 @@ function Celebration({ celebration }) {
 
 function RoutineComposer({ form, setForm, error, busy, dark, onSubmit, onClose }) {
   return <div className={`modal-backdrop ${dark ? 'dark' : ''}`} onMouseDown={onClose}><form className="modal intention-modal" role="dialog" aria-modal="true" aria-labelledby="routine-composer-title" onSubmit={onSubmit} onMouseDown={event => event.stopPropagation()}><button type="button" className="close" aria-label="Close intention form" onClick={onClose}>×</button><p className="eyebrow">NEW INTENTION</p><h2 id="routine-composer-title">Add to your rhythm</h2><p className="modal-intro">Make it specific enough that tonight-you will know whether it happened.</p><label>What will you do?<input required autoFocus value={form.title} onChange={event => setForm({...form, title:event.target.value})} placeholder="e.g. Review algorithms for 45 minutes" /></label><label>What does success look like? <span>optional</span><textarea value={form.description} onChange={event => setForm({...form, description:event.target.value})} placeholder="A short note for your future self" /></label><div className="form-grid"><label>Type<select value={form.type} onChange={event => setForm({...form, type:event.target.value})}><option value="routine">Daily routine</option><option value="quantity">Quantifiable habit</option><option value="temporary">Temporary goal</option><option value="special">One-off task for today</option></select></label>{form.type !== 'special' && <label>Life area<select value={form.category} onChange={event => setForm({...form, category:event.target.value})}><option value="STUDY">Study</option><option value="HYGIENE">Hygiene</option><option value="WORKOUT">Workout</option><option value="HEALTH">Health</option><option value="PERSONAL">Personal</option><option value="OTHER">Other</option></select></label>}</div>{form.type === 'quantity' && <div className="form-grid"><label>Daily target<input type="number" min="1" required value={form.target} onChange={event => setForm({...form, target:event.target.value})} placeholder="8" /></label><label>Unit<input value={form.unit} onChange={event => setForm({...form, unit:event.target.value})} placeholder="glasses, pages, minutes" /></label></div>}{form.type === 'temporary' && <label>Goal end date<input type="date" min={localDateKey()} required value={form.endDate} onChange={event => setForm({...form, endDate:event.target.value})}/></label>}{form.type === 'special' && <div className="form-grid"><label>Priority<select value={form.priority} onChange={event => setForm({...form, priority:event.target.value})}><option value="LOW">Low</option><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="CRITICAL">Critical</option></select></label><label>Deadline <span>optional</span><input type="time" value={form.deadline} onChange={event => setForm({...form, deadline:event.target.value})}/></label></div>}{error && <p className="form-error" role="alert">{error}</p>}<button className="create" disabled={busy} type="submit">{busy ? 'Saving…' : form.type === 'special' ? 'Create today’s task' : 'Create routine'} <span>→</span></button></form></div>;
-}
-
-
-function AuthScreen({ onAuthenticated, initialError = '', initialMode = 'register' }) {
-  const [mode, setMode] = useState(initialMode); const [form, setForm] = useState({ name: '', email: '', password: '' }); const [error, setError] = useState(initialError); const [busy, setBusy] = useState(false);
-  const submit = async event => { event.preventDefault(); setBusy(true); setError(''); try { onAuthenticated(await api(`/auth/${mode}`, { method: 'POST', body: mode === 'register' ? form : { email: form.email, password: form.password } })); } catch (issue) { setError(issue.message); } finally { setBusy(false); } };
-  return <main className="auth-page"><section className="auth-copy"><div className="brand"><span className="brand-mark">✦</span><span>TRACKER</span></div><p className="eyebrow">YOUR PERSONAL RHYTHM</p><h1>Build a life you<br/>want to repeat<span>.</span></h1><p>Plan your day, track your progress, and pick up where you left off on any device.</p><div className="auth-track"><i/><i/><i/><b>✦</b></div></section><form className="auth-card" onSubmit={submit}><p className="eyebrow">WELCOME TO TRACKER</p><h2>{mode === 'register' ? 'Start your journey' : 'Welcome back'}</h2><p className="auth-sub">{mode === 'register' ? 'Create an account to save your routines.' : 'Sign in to continue your rhythm.'}</p>{mode === 'register' && <label>Name<input required autoComplete="name" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Your name" /></label>}<label>Email<input required type="email" autoComplete="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="you@example.com" /></label><label>Password<input required minLength="8" type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={form.password} onChange={e => setForm({...form, password: e.target.value})} placeholder="At least 8 characters" /></label>{error && <p className="auth-error" role="alert">{error}</p>}<button className="create" disabled={busy}>{busy ? 'Please wait…' : mode === 'register' ? 'Create my account →' : 'Sign in →'}</button><p className="switch-auth">{mode === 'register' ? 'Already have an account?' : 'New to TRACKER?'} <button type="button" onClick={() => { setMode(mode === 'register' ? 'login' : 'register'); setError(''); }}>{mode === 'register' ? 'Sign in' : 'Create one'}</button></p></form></main>;
 }

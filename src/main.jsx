@@ -25,3 +25,5 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 import './workflow-ux.css';
+import './exam-theme.css';
+import './study-workspace.css';

@@ -4,7 +4,7 @@ See [LEARNING-GUIDE.md](LEARNING-GUIDE.md) for architecture, models, endpoints a
 
 ```mermaid
 flowchart TD
-  SignIn[Sign in] --> Workspace[Overview and navigation]
+  SignIn[Sign in] --> Workspace[Plan and navigation]
   Workspace --> Plan[Plan day, week or month]
   Plan --> Save[Create or edit task]
   Save --> API[Authenticated user-scoped API]
@@ -16,7 +16,17 @@ flowchart TD
   Workspace --> Library[Routine library]
   Library --> Archive[Archive or restore routine]
   Archive --> API
+  Workspace --> Subjects[Open a subject]
+  Subjects --> SaveNote[Write or import a text note]
+  SaveNote --> API
+  Subjects --> Ask[Ask a study question]
+  Ask --> Retrieve[Rank matching passages in this subject]
+  Retrieve --> Sources[Show sources with links to notes]
+  Retrieve -->|Optional per-question consent| Answer[Generate answer from these passages]
+  Answer --> Sources
 ```
+
+## Existing TRACKER data contract
 
 ```mermaid
 flowchart LR

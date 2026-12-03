@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowsClockwise, Check, WarningCircle } from '@phosphor-icons/react';
 
-export default function SyncButton({ onSync, raised }) {
+export default function SyncButton({ onSync }) {
   const running = useRef(false);
   const [state, setState] = useState('idle');
   const [message, setMessage] = useState('');
@@ -26,7 +26,7 @@ export default function SyncButton({ onSync, raised }) {
   }
   const Glyph = state === 'success' ? Check : state === 'error' ? WarningCircle : ArrowsClockwise;
   const label = state === 'syncing' ? 'Syncing…' : state === 'success' ? 'Synced' : state === 'error' ? 'Retry sync' : 'Sync';
-  return <div className={`workspace-sync ${raised ? 'is-raised' : ''}`}>
+  return <div className="workspace-sync">
     {message && <p className={`sync-message ${state === 'error' ? 'is-error' : ''}`} role="status">{message}</p>}
     <button type="button" className="workspace-sync-button" onClick={sync} disabled={state === 'syncing'} aria-label={state === 'syncing' ? 'Syncing workspace' : 'Sync workspace'} title="Refresh tasks, routines, mood, and overview from your account">
       <Glyph size={20} weight="bold" aria-hidden="true"/><span>{label}</span>

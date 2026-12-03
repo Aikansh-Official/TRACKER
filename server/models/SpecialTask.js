@@ -71,4 +71,5 @@ for (const operation of ['find', 'findOne', 'countDocuments', 'updateMany', 'fin
 specialTaskSchema.index({ userId: 1, status: 1, scheduledDate: 1 });
 specialTaskSchema.index({ userId: 1, seriesId: 1, occurrenceDate: 1 }, { sparse: true });
 specialTaskSchema.index({ userId: 1, syncId: 1 }, { unique: true });
+specialTaskSchema.index({ userId: 1, syncUpdatedAt: 1, _id: 1 });
 export default mongoose.model('SpecialTask', specialTaskSchema);

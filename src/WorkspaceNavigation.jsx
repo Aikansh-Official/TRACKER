@@ -1,7 +1,9 @@
-import { House, Moon, Repeat, Smiley, Sun, Target } from '@phosphor-icons/react';
+import { Books, CalendarDots, ChartBar, Chats, Moon, Repeat, Smiley, Sun } from '@phosphor-icons/react';
 export const workspaceNavigation = [
-  ['Overview', House],
-  ['Plan', Target],
+  ['Plan', CalendarDots],
+  ['Subjects', Books],
+  ['Chat', Chats],
+  ['Overview', ChartBar],
   ['Routines', Repeat],
   ['Mood', Smiley],
 ];

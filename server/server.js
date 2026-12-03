@@ -15,8 +15,10 @@ import productivityRoutes from './routes/productivity.js';
 import { migrateTaskSync } from './services/migrateTaskSync.js';
 import suggestionRoutes from './routes/suggestions.js';
 import syncRoutes from './routes/sync.js';
+import createStudyRouter from './routes/study.js';
 
 const app = express();
+app.disable('x-powered-by');
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const frontendDist = path.join(projectRoot, 'dist');
 const localDevelopmentOrigin = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
@@ -64,6 +66,7 @@ app.use('/api/moods', moodRoutes);
 app.use('/api/productivity', productivityRoutes);
 app.use('/api/sync', syncRoutes);
 app.use('/api/suggestions', suggestionRoutes);
+app.use('/api/study/subjects', createStudyRouter({ enabled: process.env.AI_ENABLED, apiKey: process.env.OPENAI_API_KEY, model: process.env.AI_MODEL }));
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) return res.status(404).json({ message: 'API route not found.' });
   return res.sendFile(path.join(frontendDist, 'index.html'), error => {
@@ -71,7 +74,7 @@ app.use((req, res) => {
   });
 });
 app.use((error, _, res, __) => {
-  console.error(error);
+  console.error('Request failed:', error.name, error.code || error.status || '');
   const databaseOffline = mongoose.connection.readyState !== 1
     || ['MongoServerSelectionError', 'MongooseServerSelectionError'].includes(error.name);
   const message = databaseOffline
@@ -82,4 +85,8 @@ app.use((error, _, res, __) => {
   res.status(databaseOffline ? 503 : error.status || (['ValidationError', 'CastError'].includes(error.name) ? 400 : 500)).json({ message });
 });
 
-connectDatabase().then(migrateTaskSync).then(() => app.listen(process.env.PORT || 5000, () => console.log(`API listening on http://localhost:${process.env.PORT || 5000}`))).catch(error => { console.error('MongoDB connection failed:', error.message); process.exit(1); });
+const port = Number(process.env.PORT || 5000);
+const host = process.env.TRACKER_BIND_HOST || '0.0.0.0';
+connectDatabase().then(migrateTaskSync).then(() => app.listen(port, host, () => {
+  console.log(`API listening on http://localhost:${port}`);
+})).catch(error => { console.error('MongoDB connection failed:', error.message); process.exit(1); });

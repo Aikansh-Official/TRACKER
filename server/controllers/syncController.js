@@ -5,6 +5,7 @@ import { dateKey } from '../utils/date.js';
 
 
 const taskValue = (task, key, fallback = null) => task[key] ?? task[key.replace(/[A-Z]/g, value => `_${value.toLowerCase()}`)] ?? fallback;
+const personalTaskSyncFields = 'syncId revision title scheduledDate status itemType taskType deletedAt syncUpdatedAt lastMutationId';
 const taskPatch = task => ({
   ...measurement(task),
   title: String(taskValue(task, 'title', '')).trim().slice(0, 120),
@@ -54,7 +55,10 @@ export async function pushChanges(req, res, next) {
         accepted.push({ syncId, revision: existing.revision }); continue;
       }
       if ((existing?.revision || 0) !== baseRevision) {
-        conflicts.push({ syncId, serverRevision: existing?.revision || 0, task: existing }); continue;
+        const task = existing && req.body.compact === true
+          ? Object.fromEntries(personalTaskSyncFields.split(' ').map(key => [key, existing[key]]))
+          : existing;
+        conflicts.push({ syncId, serverRevision: existing?.revision || 0, task }); continue;
       }
       const normalized = taskPatch(payload);
       const patch = Object.fromEntries(Object.entries(normalized).filter(([key]) => key in payload || key.replace(/[A-Z]/g, value => `_${value.toLowerCase()}`) in payload || ['taskType','target','progress','unit'].includes(key)));
@@ -94,7 +98,9 @@ export async function pullChanges(req, res, next) {
     if (cursor && (!Number.isFinite(Date.parse(cursor.time)) || !/^[0-9a-f]{24}$/i.test(cursor.id || ''))) return res.status(400).json({ message: 'Invalid sync cursor.' });
     const filter = { userId: req.user.id, deletedAt: { $exists: true } };
     if (cursor) filter.$or = [{ syncUpdatedAt: { $gt: new Date(cursor.time) } }, { syncUpdatedAt: new Date(cursor.time), _id: { $gt: cursor.id } }];
-    const changes = await SpecialTask.find(filter).sort({ syncUpdatedAt: 1, _id: 1 }).limit(200);
+    const records = SpecialTask.find(filter).sort({ syncUpdatedAt: 1, _id: 1 }).limit(200);
+    if (req.body.compact === true) records.select(personalTaskSyncFields);
+    const changes = await records;
     const last = changes.at(-1);
     res.json({ changes, cursor: last ? { time: last.syncUpdatedAt.toISOString(), id: String(last._id) } : cursor || null, hasMore: changes.length === 200 });
   } catch (error) { next(error); }
