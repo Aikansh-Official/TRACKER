@@ -1,69 +1,58 @@
-import { useEffect, useRef, useState } from 'react';
-import { Archive, Clock, Info, List, SignOut, X } from '@phosphor-icons/react';
-import { TrackerWordmark } from './components/AccountEntry.jsx';
+import { useRef } from 'react';
+import { Archive, CaretDown, Clock, Info, SignOut, X } from '@phosphor-icons/react';
 import { workspaceNavigation, ThemeGlyph } from './WorkspaceNavigation.jsx';
 
 const primary = workspaceNavigation.slice(0, 3);
 const more = [...workspaceNavigation.slice(3), ['Pending', Clock], ['Archive', Archive], ['About', Info]];
-const mobileQuery = '(max-width:850px)';
 
 export default function WorkspaceShell({ children, active, onNavigate, dark, onTheme, onSignOut, user, tools }) {
-  const sidebar = useRef(null);
-  const menuButton = useRef(null);
-  const [mobile, setMobile] = useState(() => window.matchMedia(mobileQuery).matches);
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia(mobileQuery);
-    const update = () => { setMobile(query.matches); setOpen(false); };
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  useEffect(() => {
-    if (!open || !mobile) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    sidebar.current?.querySelector('button')?.focus();
-    return () => { document.body.style.overflow = previous; menuButton.current?.focus(); };
-  }, [open, mobile]);
+  const menu = useRef(null);
 
-  function go(page) { onNavigate(page); setOpen(false); }
-  function keepFocus(event) {
-    if (!open || !mobile) return;
-    if (event.key === 'Escape') { event.preventDefault(); setOpen(false); }
-    if (event.key !== 'Tab') return;
-    const controls = [...sidebar.current.querySelectorAll('a,button')].filter(node => node.getClientRects().length);
-    const first = controls[0];
-    const last = controls.at(-1);
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-    if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  function go(page) {
+    menu.current?.close();
+    onNavigate(page);
   }
-  const links = pages => pages.map(([name, Glyph]) => <a key={name} href={`#${name}`} className={active === name ? 'is-active' : undefined} aria-current={active === name ? 'page' : undefined} onClick={() => go(name)}><Glyph size={19} aria-hidden="true"/><span>{name}</span></a>);
+
+  function links(pages, showIcons = false) {
+    return pages.map(([name, Icon]) => (
+      <a key={name} href={`#${name}`} aria-current={active === name ? 'page' : undefined} onClick={() => go(name)}>
+        {showIcons && <Icon aria-hidden="true" size={19}/>}
+        {name}
+      </a>
+    ));
+  }
 
   return <div className={`workspace-shell study-shell ${dark ? 'dark' : ''}`}>
-    <a className="workspace-skip" href="#workspace-content" onClick={event => { event.preventDefault(); document.getElementById('workspace-content')?.focus(); }}>Skip to content</a>
-    {open && mobile && <button tabIndex={-1} className="workspace-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)}/>}
-    <aside ref={sidebar} role={mobile && open ? 'dialog' : undefined} aria-modal={mobile && open ? true : undefined}
-      inert={mobile && !open ? true : undefined} aria-label="Workspace navigation" onKeyDown={keepFocus}
-      className={`workspace-sidebar ${open ? 'is-open' : ''}`} id="workspace-sidebar">
-      <button className="workspace-nav-close" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={20}/></button>
-      <a className="study-brand-link" href="#Plan" onClick={() => go('Plan')}><TrackerWordmark/></a>
-      <nav aria-label="Main navigation">{links(primary)}</nav>
-      <nav className="study-more-nav" aria-label="More tools">{links(more)}</nav>
-      <div className="workspace-account">
-        <span className="workspace-avatar" aria-hidden="true">{user?.name?.slice(0, 1).toUpperCase() || 'T'}</span>
-        <span><strong>{user?.name || 'Your account'}</strong></span>
-        <button onClick={onSignOut} aria-label="Sign out"><SignOut size={19}/></button>
+    <a className="workspace-skip" href="#workspace-content" onClick={event => {
+      event.preventDefault();
+      document.getElementById('workspace-content')?.focus();
+    }}>Skip to content</a>
+    <header className="workspace-masthead">
+      <a className="public-brand" href="#Plan" aria-label="TRACKER Plan" onClick={() => go('Plan')}>TRACKER</a>
+      <nav className="workspace-main-links" aria-label="Main pages">{links(primary)}</nav>
+      <div className="workspace-masthead-actions">
+        {tools}
+        <button className="workspace-theme" onClick={onTheme} aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}><ThemeGlyph dark={dark}/></button>
+        <button className="workspace-tools-trigger" data-current={more.some(([name]) => name === active) || undefined}
+          onClick={() => menu.current?.showModal()} aria-haspopup="dialog" aria-controls="workspace-menu">
+          More <CaretDown aria-hidden="true" size={13}/>
+        </button>
       </div>
-    </aside>
-    <div className="workspace-body" inert={mobile && open ? true : undefined}>
-      <header className="workspace-topbar">
-        <button ref={menuButton} className="workspace-menu" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open} aria-controls="workspace-sidebar"><List size={23}/></button>
-        <span className="study-topbar-brand"><TrackerWordmark/></span>
-        <strong className="study-topbar-page">{active}</strong>
-        <div className="workspace-top-actions">{tools}<button className="workspace-theme" onClick={onTheme} aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}><ThemeGlyph dark={dark}/></button></div>
-      </header>
-      <nav className="study-mobile-nav" aria-label="Main pages">{links(primary)}</nav>
-      <div className="workspace-page-container" id="workspace-content" tabIndex={-1}>{children}</div>
-    </div>
+    </header>
+    <dialog ref={menu} id="workspace-menu" className="workspace-tools-dialog" aria-labelledby="workspace-tools-heading"
+      onClick={event => { if (event.target === event.currentTarget) menu.current?.close(); }}>
+      <div className="workspace-tools-panel">
+        <header>
+          <h2 id="workspace-tools-heading">Workspace tools</h2>
+          <button className="workspace-tools-close" onClick={() => menu.current?.close()} autoFocus aria-label="Close workspace tools"><X aria-hidden="true" size={19}/></button>
+        </header>
+        <nav aria-label="More tools">{links(more, true)}</nav>
+        <footer>
+          <span>{user?.name || 'Your account'}</span>
+          <button type="button" onClick={onSignOut}><SignOut aria-hidden="true" size={18}/> Sign out</button>
+        </footer>
+      </div>
+    </dialog>
+    <div className="workspace-page-container" id="workspace-content" tabIndex={-1}>{children}</div>
   </div>;
 }

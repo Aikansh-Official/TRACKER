@@ -6,6 +6,7 @@ TRACKER uses React and Vite for the website, Express for the account and data AP
 | --- | --- |
 | Sign-in and account creation | `src/components/AccountEntry.jsx` and `server/routes/auth.js` |
 | Navigation and cached account reads | `src/WorkspaceShell.jsx`, `src/App.jsx`, and `src/api.js` |
+| Website design system | `src/terminal-theme.css` for public pages and shared tokens, `src/workspace-appearance.css` for the workspace |
 | Task planning and calendar | `src/pages/PlanningPage.jsx` and `src/components/PlanCalendar.jsx` |
 | Subjects and study notes | `src/pages/StudyPage.jsx`, `server/routes/study.js`, and `server/models/StudySubject.js` |
 | Study chat, passage retrieval and optional generation | `src/pages/StudyChatPage.jsx`, `server/services/studyAnswers.js` |

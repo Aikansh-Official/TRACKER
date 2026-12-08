@@ -6,6 +6,7 @@ See [LEARNING-GUIDE.md](LEARNING-GUIDE.md) for architecture, models, endpoints a
 flowchart TD
   Home[Public opening] --> SignIn[Sign in or create an account]
   SignIn --> Workspace[Open Plan or the selected tool]
+  Workspace --> More[Open More for routines, mood, pending, archive and account]
   Workspace --> Plan[Plan day, week or month]
   Plan --> Save[Create or edit task]
   Save --> API[Authenticated user-scoped API]

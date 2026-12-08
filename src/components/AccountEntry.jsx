@@ -2,10 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, Eye, EyeSlash } from '@phosphor-icons/react';
 import { api } from '../api.js';
 
-export function TrackerWordmark() {
-  return <span className="tracker-wordmark"><img src="/tracker-icon.svg" alt="" width="36" height="36"/>TRACKER</span>;
-}
-
 export default function AccountEntry({ onAuthenticated, initialError, register }) {
   const [showPassword, setShowPassword] = useState(false);
   const [health, setHealth] = useState('checking');

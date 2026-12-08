@@ -231,22 +231,6 @@ body:has(.public-site) { padding: 0; }
   --study-focus: #f0aacf;
 }
 
-.study-shell :is(.study-heading,.workspace-heading) h1 {
-  font-weight: 595;
-  letter-spacing: -.059em;
-}
-.study-shell .study-primary { border-radius: 999px; }
-.study-shell.dark .plan-date[aria-pressed="true"],
-.study-shell.dark .planning-editor-actions > .create { color: #171619 !important; }
-.study-shell .workspace-sidebar,
-.study-shell .workspace-topbar,
-.study-shell .study-mobile-nav { background: var(--study-panel); }
-.study-shell .workspace-sidebar nav a,
-.study-shell .study-mobile-nav a { color: var(--study-ink); }
-.study-shell .workspace-sidebar nav a.is-active,
-.study-shell .study-mobile-nav a.is-active { color: var(--study-ink); background: var(--study-lilac); }
-.study-shell :is(a,button,input,textarea,select,summary):focus-visible { outline-color: var(--study-focus); }
-
 @media (prefers-reduced-motion: reduce) {
   .opening-sculpture[data-ready="true"] .sculpture-still { visibility: visible; }
   .opening-sculpture canvas { display: none; }

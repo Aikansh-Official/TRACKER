@@ -28,7 +28,7 @@ A personal workspace for tasks, routines, subjects, and study notes. [Open TRACK
 | **Pending & Archive** | Find unfinished work and restore routines when you need them again. |
 | **About** | Find support and source code. |
 
-Use **Sync** in the top bar to refresh tasks, routines, mood, and Overview from your account. The website also refreshes planner data when the connection returns. Subject pages have their own Refresh control.
+**Plan**, **Subjects**, and **Chat** stay in the top navigation. Open **More** for Overview, Routines, Mood, Pending, Archive, About, and sign-out. Use **Sync** in the top bar to refresh account data. The website also refreshes planner data when the connection returns. Subject pages have their own Refresh control.
 
 Inside Plan, expand **More planning tools** for reminders, focus sessions, goals, and weekly reviews. The task editor starts with title and date. Open **Task options** for events, recurrence, or checklists.
 

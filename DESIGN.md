@@ -6,4 +6,6 @@ The opening screen follows the supplied Terminal Form composition with a slim na
 
 The sphere uses original closed meshes and a compact WebP captured from the resting view. The WebGL scene loads independently of navigation and renders on demand during interaction and resize. Reduced motion and WebGL failures use the same still.
 
-Account and workspace screens use the same type, quieter neutral surfaces, visible focus, and rounded primary controls. They retain their own task-focused layouts. The planner shows real completion counts and task days, and gives time, habit, and reflection tools their own entry points.
+The workspace carries the landing page’s top navigation into every view. Plan, Subjects, and Chat stay visible. More opens the secondary tools and account controls. Use a clear page title, a fine divider, flat neutral surfaces, and a rounded ink button for the main action. Dark mode reverses the neutrals. Charts use contrasting values and line patterns, while errors and other semantic states retain their own cues.
+
+The task, subject, chat, routine, mood, and analytics screens retain their task-focused layouts. The ExamWithEase companion information, privacy, and terms pages share the site typography and neutral reading surfaces.

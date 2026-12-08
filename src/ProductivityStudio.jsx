@@ -7,7 +7,7 @@ const emptyGoal = { title: '', description: '', lifeArea: 'STUDY', targetDate: '
 const minutesLabel = minutes => minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60 ? `${minutes % 60}m` : ''}`.trim() : `${minutes}m`;
 const sessionClock = seconds => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
-export default function ProductivityStudio({ token, dark, onNavigate, onTheme, notify }) {
+export default function ProductivityStudio({ token, dark, onNavigate, notify }) {
   const [data, setData] = useState(null);
   const [review, setReview] = useState(null);
   const [section, setSection] = useState('Plan');
@@ -187,12 +187,11 @@ export default function ProductivityStudio({ token, dark, onNavigate, onTheme, n
 
   return <section className={dark ? 'productivity-page dark' : 'productivity-page'} aria-label="Focus, goals, and reflection">
     {loadError && <p role="alert">{loadError} <button onClick={load}>Retry refresh</button></p>}
-    <nav className="studio-global-nav" aria-label="Tracker pages"><div>{['Overview', 'Plan', 'Today', 'Routines', 'Mood', 'Calendar', 'Insights'].map(item => <button key={item} className={item === 'Plan' ? 'selected' : ''} onClick={() => onNavigate(item)}>{item}</button>)}</div><button className="studio-theme" aria-label="Toggle theme" onClick={onTheme}>{dark ? 'Light mode' : 'Dark mode'}</button></nav>
     <header className="studio-hero">
-      <div><p className="eyebrow">PRODUCTIVITY STUDIO · ACTIONABLE, NOT PERFORMATIVE</p><h1>Choose the work.<br/><span>Protect the attention.</span></h1><p>{data.energyGuidance}</p></div>
+      <div><h2>Planning tools</h2><p>{data.energyGuidance}</p></div>
       <div className="studio-score"><span>TODAY’S LOAD</span><strong>{minutesLabel(data.workloadMinutes)}</strong><small>{data.items.filter(item => !item.done).length} open · {data.focus.todayMinutes} focused minutes</small></div>
     </header>
-    <nav className="studio-tabs" aria-label="Productivity studio sections">{['Plan', 'Focus', 'Goals', 'Review'].map(item => <button key={item} className={section === item ? 'selected' : ''} onClick={() => setSection(item)}>{item}</button>)}<button className="export-button" onClick={exportCalendar}>Export calendar</button><button className="export-button" onClick={exportData}>Export data</button></nav>
+    <nav className="studio-tabs" aria-label="Productivity studio sections">{['Plan', 'Focus', 'Goals', 'Review'].map(item => <button key={item} className={section === item ? 'selected' : ''} aria-pressed={section === item} onClick={() => setSection(item)}>{item}</button>)}<button className="export-button" onClick={exportCalendar}>Export calendar</button><button className="export-button" onClick={exportData}>Export data</button></nav>
 
     {section === 'Plan' && <section className="studio-section plan-section">
       <div className="plan-grid">

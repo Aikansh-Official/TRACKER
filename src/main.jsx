@@ -6,7 +6,6 @@ import './theme-overrides.css';
 import './insights.css';
 import './pages.css';
 import './analytics-charts.css';
-import './gold-graph-theme.css';
 import './product-refresh.css';
 import './productivity.css';
 import './celebration.css';
@@ -25,7 +24,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 }
 
 import './workflow-ux.css';
-import './exam-theme.css';
 import './study-workspace.css';
 import '@fontsource-variable/geist/wght.css';
 import './terminal-theme.css';
+import './workspace-appearance.css';
