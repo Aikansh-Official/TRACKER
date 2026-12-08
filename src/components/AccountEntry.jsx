@@ -1,28 +1,30 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Books, CalendarDots, ChatText, Eye, EyeSlash } from '@phosphor-icons/react';
+import { ArrowRight, Eye, EyeSlash } from '@phosphor-icons/react';
 import { api } from '../api.js';
 
 export function TrackerWordmark() {
   return <span className="tracker-wordmark"><img src="/tracker-icon.svg" alt="" width="36" height="36"/>TRACKER</span>;
 }
 
-const capabilities = [
-  [CalendarDots, 'Plan your day'],
-  [Books, 'Organize your subjects'],
-  [ChatText, 'Find answers in your notes'],
-];
-
-export default function AccountEntry({ onAuthenticated, initialError }) {
-  const [register, setRegister] = useState(false);
+export default function AccountEntry({ onAuthenticated, initialError, register }) {
   const [showPassword, setShowPassword] = useState(false);
   const [health, setHealth] = useState('checking');
   const [error, setError] = useState(initialError);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
+  const active = useRef(false);
   const title = useRef(null);
 
-  const checkHealth = () => api('/health').then(() => setHealth('online'), () => setHealth('offline'));
-  useEffect(() => { checkHealth(); }, []);
+  const checkHealth = () => api('/health').then(
+    () => { if (active.current) setHealth('online'); },
+    () => { if (active.current) setHealth('offline'); },
+  );
+  useEffect(() => {
+    active.current = true;
+    title.current?.focus({ preventScroll: true });
+    checkHealth();
+    return () => { active.current = false; };
+  }, []);
 
   async function submit(event) {
     event.preventDefault();
@@ -33,19 +35,16 @@ export default function AccountEntry({ onAuthenticated, initialError }) {
     const credentials = { email: fields.get('email').trim(), password: fields.get('password') };
     const body = register ? { ...credentials, name: fields.get('name').trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } : credentials;
     try {
-      onAuthenticated(await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body }));
-    } catch (issue) { setError(issue.message); }
-    finally { sending.current = false; setBusy(false); }
+      const session = await api(register ? '/auth/register' : '/auth/login', { method: 'POST', body });
+      if (active.current) onAuthenticated(session);
+    } catch (issue) { if (active.current) setError(issue.message); }
+    finally {
+      sending.current = false;
+      if (active.current) setBusy(false);
+    }
   }
 
   return <main className="account-entry">
-    <aside className="account-intro">
-      <TrackerWordmark/>
-      <div className="account-intro-content">
-        <h2>Make room<br/>for study.</h2>
-        <ul>{capabilities.map(([Icon, label]) => <li key={label}><Icon aria-hidden="true" size={24}/>{label}</li>)}</ul>
-      </div>
-    </aside>
     <section className="account-pane" aria-labelledby="account-title">
       <form className="account-form" onSubmit={submit}>
         <h1 id="account-title" ref={title} tabIndex={-1}>{register ? 'Create an account' : 'Sign in'}</h1>
@@ -65,7 +64,7 @@ export default function AccountEntry({ onAuthenticated, initialError }) {
         {health === 'offline' && <p className="account-service" role="status">The account service is unavailable. <button type="button" onClick={checkHealth}>Check again</button></p>}
         {error && <p className="account-error" role="alert">{error}</p>}
         <button className="study-primary account-submit" disabled={busy}>{busy ? 'Please wait…' : register ? 'Create account' : 'Sign in'}{!busy && <ArrowRight size={18} aria-hidden="true"/>}</button>
-        <div className="account-switch">{register ? 'Already have an account?' : 'New to TRACKER?'} <button type="button" disabled={busy} onClick={() => { setRegister(value => !value); setShowPassword(false); setError(''); title.current?.focus(); }}>{register ? 'Sign in' : 'Create an account'}</button></div>
+        <div className="account-switch">{register ? 'Already have an account?' : 'New to TRACKER?'} <a href={register ? '#signin' : '#signup'}>{register ? 'Sign in' : 'Create an account'}</a></div>
       </form>
     </section>
   </main>;

@@ -4,7 +4,8 @@ See [LEARNING-GUIDE.md](LEARNING-GUIDE.md) for architecture, models, endpoints a
 
 ```mermaid
 flowchart TD
-  SignIn[Sign in] --> Workspace[Plan and navigation]
+  Home[Public opening] --> SignIn[Sign in or create an account]
+  SignIn --> Workspace[Open Plan or the selected tool]
   Workspace --> Plan[Plan day, week or month]
   Plan --> Save[Create or edit task]
   Save --> API[Authenticated user-scoped API]

@@ -8,7 +8,7 @@ const OverviewInsights = lazy(() => import('./components/OverviewInsights.jsx'))
 const MoodPage = lazy(() => import('./MoodPage.jsx'));
 import { QuickCapture } from './PlannerEnhancements.jsx';
 import { api, clearApiCache, localDateKey } from './api.js';
-import AccountEntry from './components/AccountEntry.jsx';
+import PublicSite from './components/PublicSite.jsx';
 import SyncButton from './components/SyncButton.jsx';
 import ManageTasksPage from './pages/ManageTasksPage.jsx';
 import RoutineLibrary from './pages/RoutineLibrary.jsx';
@@ -22,6 +22,7 @@ const initialTasks = [];
 const projectUrl = 'https://github.com/Aikansh-Official/TRACKER';
 const normalizePage = page => ['Today', 'Calendar'].includes(page) ? 'Plan' : page === 'Insights' ? 'Overview' : page;
 const pageNames = ['Overview', 'Plan', 'Today', 'Subjects', 'Chat', 'Routines', 'Mood', 'Calendar', 'Insights', 'Pending', 'Archive', 'About'];
+const workspaceDestination = page => pageNames.includes(page) ? normalizePage(page) : null;
 const isTaskComplete = task => task.done || (task.kind === 'quantity' && task.value >= task.target);
 const storedValue = (key, fallback = '') => {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -115,14 +116,21 @@ export default function App() {
   }, [token, nav]);
   useEffect(() => {
     if (token) window.location.hash = nav;
-    else if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
   }, [nav, token]);
-  useEffect(() => { const syncPage = () => { const page = window.location.hash.slice(1); if (pageNames.includes(page)) setNav(normalizePage(page)); }; window.addEventListener('hashchange', syncPage); return () => window.removeEventListener('hashchange', syncPage); }, []);
+  useEffect(() => {
+    if (!token) return;
+    const syncPage = () => {
+      const page = workspaceDestination(window.location.hash.slice(1));
+      if (page) setNav(page);
+    };
+    window.addEventListener('hashchange', syncPage);
+    return () => window.removeEventListener('hashchange', syncPage);
+  }, [token]);
   useEffect(() => {
     localStorage.setItem('tracker-theme', dark ? 'dark' : 'light');
     // Authentication is intentionally a light surface even when the signed-in workspace remembers dark mode.
     document.documentElement.style.colorScheme = token && dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token && dark ? '#17141e' : '#f6f4fa');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token && dark ? '#151516' : '#efeeee');
   }, [dark, token]);
   useEffect(() => {
     const expireSession = event => {
@@ -130,6 +138,7 @@ export default function App() {
       localStorage.removeItem('tracker-token');
       localStorage.removeItem('tracker-user');
       setUser(null);
+      window.history.replaceState(null, '', '#signin');
       setToken('');
       setAuthMessage('Your session expired. Please sign in again.');
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -256,8 +265,15 @@ export default function App() {
     if (results.some(result => result === false)) throw new Error('Some data could not sync. Check your connection and retry.');
   };
 
-  const finishAuthentication = ({ token: newToken, user: newUser }) => { localStorage.setItem('tracker-token', newToken); localStorage.setItem('tracker-user', JSON.stringify(newUser)); setAuthMessage(''); setUser(newUser); setToken(newToken); setNav('Plan'); };
-  if (!token) return <AccountEntry onAuthenticated={finishAuthentication} initialError={authMessage}/>;
+  const finishAuthentication = ({ token: newToken, user: newUser }, destination) => {
+    localStorage.setItem('tracker-token', newToken);
+    localStorage.setItem('tracker-user', JSON.stringify(newUser));
+    setAuthMessage('');
+    setUser(newUser);
+    setNav(destination || 'Plan');
+    setToken(newToken);
+  };
+  if (!token) return <PublicSite onAuthenticated={finishAuthentication} initialError={authMessage} destination={workspaceDestination}/>;
   const openComposer = () => { setFormError(''); setShowModal(true); };
   const openTaskEditor = () => { setPlanCreateRequest(Date.now()); setNav('Plan'); };
   const signOut = () => {

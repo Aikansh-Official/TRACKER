@@ -27,3 +27,5 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 import './workflow-ux.css';
 import './exam-theme.css';
 import './study-workspace.css';
+import '@fontsource-variable/geist/wght.css';
+import './terminal-theme.css';

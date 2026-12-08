@@ -6,4 +6,4 @@ The existing Express API and MongoDB Atlas database hold accounts and shared rec
 
 The audience needs a simple, reliable everyday tool. Prioritize a clear plan for the selected day, fast task entry, visible progress, accessible navigation, and honest sync and error states. Keep existing features and account isolation through the transition.
 
-Keep Sora typography and use the reference screenshots' clear calendar, day-level tasks, and compact mobile date strip. The sign-in and main workflows use a coordinated lavender and plum palette.
+Keep the calendar, day-level tasks, and compact mobile date strip. The public opening uses expressive Geist typography and a porcelain sculpture. Sign-in and the main workspace carry over the neutral type and controls in compact layouts.
