@@ -20,17 +20,18 @@
 }
 
 .workspace-shell.study-shell.dark {
-  --workspace-control: #928e98;
-  --workspace-on-ink: #1b191d;
-  --workspace-chart: #efecf2;
-  --workspace-chart-mid: #b6b1be;
-  --workspace-chart-low: #777381;
-  --workspace-chart-track: #38353c;
+  --workspace-control: var(--terminal-control);
+  --workspace-on-ink: var(--terminal-on-ink);
+  --workspace-chart: #efeff0;
+  --workspace-chart-mid: #b5b5ba;
+  --workspace-chart-low: #79797f;
+  --workspace-chart-track: #38383c;
   --workspace-sheet-shadow: 0 16px 42px #0005;
   --tracker-success: #9cd1af;
   --tracker-danger: #f2a7bc;
 }
 
+.workspace-shell.study-shell,
 .workspace-shell.study-shell :is(.site-frame, .dark) {
   --tracker-bg: var(--study-canvas);
   --tracker-bg-raised: var(--study-lilac);
@@ -48,7 +49,6 @@
 }
 
 body:has(.study-shell) { background: var(--terminal-paper); }
-body:has(.study-shell.dark) { background: #171619; }
 body:has(.workspace-tools-dialog[open]) { overflow: hidden; }
 
 .workspace-masthead {

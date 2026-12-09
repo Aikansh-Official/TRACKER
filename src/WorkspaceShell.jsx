@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Archive, CaretDown, Clock, Info, SignOut, X } from '@phosphor-icons/react';
-import { workspaceNavigation, ThemeGlyph } from './WorkspaceNavigation.jsx';
+import { workspaceNavigation, ThemeToggle } from './WorkspaceNavigation.jsx';
 
 const primary = workspaceNavigation.slice(0, 3);
 const more = [...workspaceNavigation.slice(3), ['Pending', Clock], ['Archive', Archive], ['About', Info]];
@@ -32,7 +32,7 @@ export default function WorkspaceShell({ children, active, onNavigate, dark, onT
       <nav className="workspace-main-links" aria-label="Main pages">{links(primary)}</nav>
       <div className="workspace-masthead-actions">
         {tools}
-        <button className="workspace-theme" onClick={onTheme} aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}><ThemeGlyph dark={dark}/></button>
+        <ThemeToggle className="workspace-theme" dark={dark} onToggle={onTheme}/>
         <button className="workspace-tools-trigger" data-current={more.some(([name]) => name === active) || undefined}
           onClick={() => menu.current?.showModal()} aria-haspopup="dialog" aria-controls="workspace-menu">
           More <CaretDown aria-hidden="true" size={13}/>

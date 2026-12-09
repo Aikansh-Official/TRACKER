@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   EnvelopeSimple,
   GithubLogo,
@@ -126,12 +126,21 @@ export default function App() {
     window.addEventListener('hashchange', syncPage);
     return () => window.removeEventListener('hashchange', syncPage);
   }, [token]);
+  useLayoutEffect(() => {
+    const theme = dark ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#151516' : '#efeeee');
+    try { localStorage.setItem('tracker-theme', theme); }
+    catch { /* Theme switching still works for this tab. */ }
+  }, [dark]);
+
   useEffect(() => {
-    localStorage.setItem('tracker-theme', dark ? 'dark' : 'light');
-    // Authentication is intentionally a light surface even when the signed-in workspace remembers dark mode.
-    document.documentElement.style.colorScheme = token && dark ? 'dark' : 'light';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', token && dark ? '#151516' : '#efeeee');
-  }, [dark, token]);
+    function syncTheme(event) {
+      if (event.key === 'tracker-theme') setDark(event.newValue === 'dark');
+    }
+    window.addEventListener('storage', syncTheme);
+    return () => window.removeEventListener('storage', syncTheme);
+  }, []);
   useEffect(() => {
     const expireSession = event => {
       sessionToken.current = '';
@@ -273,7 +282,8 @@ export default function App() {
     setNav(destination || 'Plan');
     setToken(newToken);
   };
-  if (!token) return <PublicSite onAuthenticated={finishAuthentication} initialError={authMessage} destination={workspaceDestination}/>;
+  const toggleTheme = () => setDark(value => !value);
+  if (!token) return <PublicSite dark={dark} onTheme={toggleTheme} onAuthenticated={finishAuthentication} initialError={authMessage} destination={workspaceDestination}/>;
   const openComposer = () => { setFormError(''); setShowModal(true); };
   const openTaskEditor = () => { setPlanCreateRequest(Date.now()); setNav('Plan'); };
   const signOut = () => {
@@ -286,7 +296,7 @@ export default function App() {
   };
   const modal = showModal && <RoutineComposer form={form} setForm={setForm} error={formError} busy={composerBusy} dark={dark} onSubmit={createTask} onClose={() => !composerLock.current && setShowModal(false)} />;
   const showPlanningTools = ['Overview', 'Routines', 'Mood', 'Pending', 'Archive'].includes(nav);
-  const overlays = page => <WorkspaceShell active={nav} onNavigate={page => setNav(normalizePage(page))} dark={dark} onTheme={() => setDark(value => !value)} onSignOut={signOut} user={user}
+  const overlays = page => <WorkspaceShell active={nav} onNavigate={page => setNav(normalizePage(page))} dark={dark} onTheme={toggleTheme} onSignOut={signOut} user={user}
     tools={!['About', 'Subjects', 'Chat'].includes(nav) ? <SyncButton onSync={syncWorkspace}/> : null}>
     <div className={dark ? 'site-frame dark' : 'site-frame'}>
       <Suspense fallback={<main className="page-loading" role="status">Opening {nav.toLowerCase()}…</main>}>{page}</Suspense>

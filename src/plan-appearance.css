@@ -1,6 +1,8 @@
 /* Keep the texture behind the planner so reading and input surfaces stay opaque. */
 .workspace-shell.study-shell:has(.planning-page) {
-  --plan-marble: url("./assets/plan-marble.webp");
+  --plan-marble-light: url("./assets/plan-marble.webp");
+  --plan-marble-dark: url("./assets/plan-marble-grey.webp");
+  --plan-marble: var(--plan-marble-light);
   --plan-canvas: #f6edf1;
   --plan-veil: rgb(255 248 251 / 82%);
   --plan-edge-veil: rgb(255 246 250 / 27%);
@@ -12,11 +14,12 @@
 }
 
 .workspace-shell.study-shell.dark:has(.planning-page) {
-  --plan-canvas: #21191f;
-  --plan-veil: rgb(28 20 27 / 88%);
-  --plan-edge-veil: rgb(28 20 27 / 56%);
-  --plan-highlight: #573347;
-  --plan-highlight-ink: #fbe6f0;
+  --plan-marble: var(--plan-marble-dark);
+  --plan-canvas: #1c1c1e;
+  --plan-veil: rgb(19 19 21 / 56%);
+  --plan-edge-veil: rgb(19 19 21 / 12%);
+  --plan-highlight: #464649;
+  --plan-highlight-ink: #f7f7f8;
 }
 
 .workspace-shell.study-shell:has(.planning-page)::before {
@@ -83,11 +86,17 @@
 }
 
 @media (min-width: 1800px), (min-width: 1050px) and (min-resolution: 1.5dppx) {
-  .workspace-shell.study-shell:has(.planning-page) { --plan-marble: url("./assets/plan-marble-4k.webp"); }
+  .workspace-shell.study-shell:has(.planning-page) {
+    --plan-marble-light: url("./assets/plan-marble-4k.webp");
+    --plan-marble-dark: url("./assets/plan-marble-grey-4k.webp");
+  }
 }
 
 @media (max-width: 680px) {
-  .workspace-shell.study-shell:has(.planning-page) { --plan-marble: url("./assets/plan-marble-mobile.webp"); }
+  .workspace-shell.study-shell:has(.planning-page) {
+    --plan-marble-light: url("./assets/plan-marble-mobile.webp");
+    --plan-marble-dark: url("./assets/plan-marble-grey-mobile.webp");
+  }
   .workspace-shell.study-shell:has(.planning-page)::before { height: 780px; }
   .plan-month-calendar .plan-date { justify-items: center; padding: 6px 1px; }
   .plan-month-count:not(:empty) { padding: .24em .2em; border-radius: 4px; text-align: center; overflow-wrap: anywhere; }

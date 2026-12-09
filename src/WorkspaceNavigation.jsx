@@ -8,4 +8,9 @@ export const workspaceNavigation = [
   ['Mood', Smiley],
 ];
 
-export function ThemeGlyph({ dark }) { return dark ? <Sun aria-hidden="true" size={19} weight="bold"/> : <Moon aria-hidden="true" size={19} weight="bold"/>; }
+export function ThemeToggle({ dark, onToggle, className }) {
+  const Icon = dark ? Sun : Moon;
+  return <button type="button" className={className} onClick={onToggle} aria-label={`Switch to ${dark ? 'light' : 'dark'} mode`}>
+    <Icon aria-hidden="true" size={19} weight="bold"/>
+  </button>;
+}
