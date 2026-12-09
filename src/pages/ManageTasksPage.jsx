@@ -5,7 +5,7 @@ import { localDateKey } from '../api.js';
 const formatDate = value => value ? new Date(`${value}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date';
 const closedStatuses = ['ARCHIVED', 'DROPPED', 'SKIPPED', 'DELEGATED'];
 
-export default function ManageTasksPage({ mode, tasks, routines, loading, error, onRetry, onTaskAction, onRestore, onNavigate }) {
+export default function ManageTasksPage({ quickAdd, mode, tasks, routines, loading, error, onRetry, onTaskAction, onRestore, onNavigate }) {
   const pending = mode === 'Pending';
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState([]);
@@ -33,7 +33,7 @@ export default function ManageTasksPage({ mode, tasks, routines, loading, error,
   }
 
   return <main className="workspace-page managed-workspace">
-    <header className="workspace-heading"><div><h1>{mode}</h1><p>{pending ? 'Already done? Complete it here. Need more time? Choose another day.' : 'Restore archived work, or review routines that have ended.'}</p></div></header>
+    <header className="workspace-heading"><div><h1>{mode}</h1><p>{pending ? 'Already done? Complete it here. Need more time? Choose another day.' : 'Restore archived work, or review routines that have ended.'}</p></div><div className="workspace-actions">{quickAdd}</div></header>
     <div className="manage-toolbar"><label>Search {pending ? 'pending work' : 'archive'}<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search by title or details…"/></label><span>{items.length} {items.length === 1 ? 'item' : 'items'}</span></div>
     {undo && <div className="manage-feedback" role="status"><span>Completed “{undo.title}”. Its planned date is unchanged.</span><button disabled={busy.includes(undo._id)} onClick={() => act(undo, 'reopen')}><ArrowCounterClockwise size={16} aria-hidden="true"/>Undo completion</button><button aria-label="Dismiss completion message" onClick={() => setUndo(null)}>×</button></div>}
     {(issue || error) && <div className="manage-feedback is-error" role="alert"><span>{issue || error}</span>{error && <button onClick={onRetry}>Retry loading</button>}</div>}

@@ -3,7 +3,7 @@ import { localDateKey } from '../api.js';
 
 const schedule = routine => routine.frequency === 'CUSTOM' ? (routine.scheduledDays || []).map(day => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][day]).join(', ') : routine.frequency === 'WEEKLY_TARGET' ? `${routine.weeklyTarget} times per week` : ({ DAILY: 'Every day', WEEKDAYS: 'Weekdays', WEEKENDS: 'Weekends' }[routine.frequency] || 'Every day');
 
-export default function RoutineLibrary({ routines, todayTasks, loading, error, onRetry, onAdd, onArchive }) {
+export default function RoutineLibrary({ quickAdd, routines, todayTasks, loading, error, onRetry, onAdd, onArchive }) {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState([]);
   const locks = useRef(new Set());
@@ -16,7 +16,7 @@ export default function RoutineLibrary({ routines, todayTasks, loading, error, o
     try { await onArchive(routine._id); } catch (error) { setIssue(error.message); }
     finally { locks.current.delete(routine._id); setBusy([...locks.current]); }
   }
-  return <main className="workspace-page managed-workspace"><header className="workspace-heading"><div><h1>Routines</h1><p>All active routines, including those scheduled for another day.</p></div><button className="add-button" onClick={onAdd}>＋ Add routine</button></header><div className="manage-toolbar"><label>Find a routine<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search routines…"/></label><span>{active.length} active</span></div>{(error || issue) && <div className="manage-feedback is-error" role="alert">{issue || error}{error && <button onClick={onRetry}>Retry loading</button>}</div>}{loading && !active.length ? <p role="status">Loading your routines…</p> : !error && <section className="managed-list">{shown.map(routine => {
+  return <main className="workspace-page managed-workspace"><header className="workspace-heading"><div><h1>Routines</h1><p>All active routines, including those scheduled for another day.</p></div><div className="workspace-actions">{quickAdd}<button className="add-button" onClick={onAdd}>＋ Add routine</button></div></header><div className="manage-toolbar"><label>Find a routine<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search routines…"/></label><span>{active.length} active</span></div>{(error || issue) && <div className="manage-feedback is-error" role="alert">{issue || error}{error && <button onClick={onRetry}>Retry loading</button>}</div>}{loading && !active.length ? <p role="status">Loading your routines…</p> : !error && <section className="managed-list">{shown.map(routine => {
     const record = todayTasks.find(task => task.id === routine._id);
     const paused = routine.pausedUntil && routine.pausedUntil >= localDateKey();
     const state = paused ? `Paused until ${routine.pausedUntil}` : routine.startDate > localDateKey() ? `Starts ${routine.startDate}` : record?.skipped ? 'Resting today' : record?.done ? 'Done today' : record ? 'Due today' : 'Not due today';

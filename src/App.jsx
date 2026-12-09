@@ -295,12 +295,11 @@ export default function App() {
     window.location.reload();
   };
   const modal = showModal && <RoutineComposer form={form} setForm={setForm} error={formError} busy={composerBusy} dark={dark} onSubmit={createTask} onClose={() => !composerLock.current && setShowModal(false)} />;
-  const showPlanningTools = ['Overview', 'Routines', 'Mood', 'Pending', 'Archive'].includes(nav);
+  const quickAdd = <QuickCapture token={token} dark={dark} onChanged={refreshCalendar} notify={setNotice}/>;
   const overlays = page => <WorkspaceShell active={nav} onNavigate={page => setNav(normalizePage(page))} dark={dark} onTheme={toggleTheme} onSignOut={signOut} user={user}
     tools={!['About', 'Subjects', 'Chat'].includes(nav) ? <SyncButton onSync={syncWorkspace}/> : null}>
     <div className={dark ? 'site-frame dark' : 'site-frame'}>
       <Suspense fallback={<main className="page-loading" role="status">Opening {nav.toLowerCase()}…</main>}>{page}</Suspense>
-      {showPlanningTools && <QuickCapture token={token} dark={dark} onChanged={refreshCalendar} notify={setNotice}/>}
       {celebration && <Celebration key={celebration.id} celebration={celebration}/>}
       {notice && <div className="toast" role="status">{notice}</div>}
       {modal}
@@ -310,11 +309,11 @@ export default function App() {
   if (nav === 'Subjects') return overlays(<StudyPage key={token} token={token} initialSubject={studySubject} onOpenChat={subject => openStudyPage('Chat', subject)}/>);
   if (nav === 'Chat') return overlays(<StudyChatPage key={token} token={token} initialSubject={studySubject} onOpenSubjects={subject => openStudyPage('Subjects', subject)}/>);
   if (nav === 'About') return overlays(<main className="workspace-page"><header className="workspace-heading"><div><h1>About TRACKER</h1></div></header><SiteFooter/></main>);
-  if (nav === 'Overview') return overlays(<OverviewDashboard tasks={tasks} percent={percent} pendingCount={pendingCount} insights={insights} loading={insightsLoading} error={insightsError} tasksLoading={loading} tasksError={dashboardError} onRetryTasks={loadDashboard} onToggle={toggle} onNavigate={page => setNav(normalizePage(page))} onAdd={openTaskEditor} onRetry={loadInsights}><Suspense fallback={<p role="status">Loading insights…</p>}><OverviewInsights data={insights} loading={insightsLoading} error={insightsError} dark={dark} onBack={openComposer} onRetry={loadInsights}/></Suspense></OverviewDashboard>);
+  if (nav === 'Overview') return overlays(<OverviewDashboard quickAdd={quickAdd} tasks={tasks} percent={percent} pendingCount={pendingCount} insights={insights} loading={insightsLoading} error={insightsError} tasksLoading={loading} tasksError={dashboardError} onRetryTasks={loadDashboard} onToggle={toggle} onNavigate={page => setNav(normalizePage(page))} onAdd={openTaskEditor} onRetry={loadInsights}><Suspense fallback={<p role="status">Loading insights…</p>}><OverviewInsights data={insights} loading={insightsLoading} error={insightsError} dark={dark} onBack={openComposer} onRetry={loadInsights}/></Suspense></OverviewDashboard>);
   if (nav === 'Plan' || nav === 'Today') return overlays(<PlanningPage createRequest={planCreateRequest} onCreateHandled={() => setPlanCreateRequest(0)} onSkip={skipRoutine} dailyScores={insights?.daily || []} token={token} tasks={allSpecialTasks} routines={allRoutines} todayTasks={tasks} loading={libraryLoading} loadError={libraryError} onRetry={loadLibrary} dark={dark} onChanged={refreshCalendar} notify={setNotice} onToggle={toggle} onIncrease={increase} onDecrease={decrease} onNavigate={page => setNav(normalizePage(page))}/>);
-  if (nav === 'Routines') return overlays(<RoutineLibrary routines={allRoutines} todayTasks={tasks} loading={libraryLoading} error={libraryError} onRetry={loadLibrary} onAdd={openComposer} onArchive={archiveRoutine}/>);
-  if (nav === 'Mood') return overlays(<MoodPage entry={moodEntry} data={moodData} loading={moodLoading} dark={dark} onSave={saveMood} />);
-  if (nav === 'Pending' || nav === 'Archive') return overlays(<ManageTasksPage key={nav} mode={nav} routines={allRoutines} tasks={allSpecialTasks} loading={libraryLoading} error={libraryError} onRetry={loadLibrary} onNavigate={page => setNav(normalizePage(page))} onTaskAction={taskAction} onRestore={restoreRoutine}/>);
+  if (nav === 'Routines') return overlays(<RoutineLibrary quickAdd={quickAdd} routines={allRoutines} todayTasks={tasks} loading={libraryLoading} error={libraryError} onRetry={loadLibrary} onAdd={openComposer} onArchive={archiveRoutine}/>);
+  if (nav === 'Mood') return overlays(<MoodPage quickAdd={quickAdd} entry={moodEntry} data={moodData} loading={moodLoading} dark={dark} onSave={saveMood} />);
+  if (nav === 'Pending' || nav === 'Archive') return overlays(<ManageTasksPage quickAdd={quickAdd} key={nav} mode={nav} routines={allRoutines} tasks={allSpecialTasks} loading={libraryLoading} error={libraryError} onRetry={loadLibrary} onNavigate={page => setNav(normalizePage(page))} onTaskAction={taskAction} onRestore={restoreRoutine}/>);
 
   return null;
 
@@ -327,8 +326,10 @@ function SiteFooter() {
     <section className="site-footer-about" aria-labelledby="footer-about">
       <h2 id="footer-about">About and support</h2>
       <p>TRACKER is a planning and study workspace created by Aikansh Katiyar.</p>
-      <a className="footer-contribute" href="/examwithease/privacy/">ExamWithEase privacy and sync</a>
-      <a className="footer-contribute" href={`${projectUrl}/issues`} target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18}/> Request support</a>
+      <div className="workspace-actions footer-actions">
+        <a className="footer-contribute" href="/examwithease/privacy/">ExamWithEase privacy and sync</a>
+        <a className="footer-contribute" href={`${projectUrl}/issues`} target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18}/> Request support</a>
+      </div>
     </section>
     <section className="site-footer-links" aria-labelledby="footer-connect"><h2 id="footer-connect">Developer</h2><a href="https://www.linkedin.com/in/aikansh-katiyar-975663305/" target="_blank" rel="noreferrer"><LinkedinLogo aria-hidden="true" size={18}/>LinkedIn</a><a href="mailto:aikanshkatiyar@gmail.com"><EnvelopeSimple aria-hidden="true" size={18}/>aikanshkatiyar@gmail.com</a><a href="https://github.com/Aikansh-Official" target="_blank" rel="noreferrer"><GithubLogo aria-hidden="true" size={18}/>GitHub</a></section>
   </div><div className="site-footer-bottom"><span>© {new Date().getFullYear()} Aikansh Katiyar</span><a href={projectUrl} target="_blank" rel="noreferrer">View source on GitHub</a></div></footer>;

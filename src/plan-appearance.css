@@ -1,38 +1,11 @@
-/* Keep the texture behind the planner so reading and input surfaces stay opaque. */
-.workspace-shell.study-shell:has(.planning-page) {
-  --plan-marble-light: url("./assets/plan-marble.webp");
-  --plan-marble-dark: url("./assets/plan-marble-grey.webp");
-  --plan-marble: var(--plan-marble-light);
-  --plan-canvas: #f6edf1;
-  --plan-veil: rgb(255 248 251 / 82%);
-  --plan-edge-veil: rgb(255 246 250 / 27%);
+.planning-page {
   --plan-highlight: #f1dce6;
   --plan-highlight-ink: #442736;
-  position: relative;
-  isolation: isolate;
-  background: var(--plan-canvas);
 }
 
-.workspace-shell.study-shell.dark:has(.planning-page) {
-  --plan-marble: var(--plan-marble-dark);
-  --plan-canvas: #1c1c1e;
-  --plan-veil: rgb(19 19 21 / 56%);
-  --plan-edge-veil: rgb(19 19 21 / 12%);
+.workspace-shell.study-shell.dark .planning-page {
   --plan-highlight: #464649;
   --plan-highlight-ink: #f7f7f8;
-}
-
-.workspace-shell.study-shell:has(.planning-page)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: clamp(650px, 64vw, 1060px);
-  pointer-events: none;
-  background:
-    linear-gradient(to bottom, transparent 53%, var(--plan-canvas)),
-    linear-gradient(102deg, var(--plan-veil) 3%, var(--plan-veil) 21%, var(--plan-edge-veil) 100%),
-    var(--plan-marble) center top / cover no-repeat;
 }
 
 .planning-page .plan-view-controls {
@@ -50,11 +23,6 @@
 
 .workspace-shell.study-shell .plan-calendar-panel {
   border-radius: var(--tracker-radius-card);
-}
-
-.planning-page .studio-hero {
-  margin-block: 24px !important;
-  gap: 24px;
 }
 
 .planning-page .plan-layout-month { grid-template-columns: minmax(0, 1fr); }
@@ -90,19 +58,7 @@
   color: var(--study-purple);
 }
 
-@media (min-width: 1800px), (min-width: 1050px) and (min-resolution: 1.5dppx) {
-  .workspace-shell.study-shell:has(.planning-page) {
-    --plan-marble-light: url("./assets/plan-marble-4k.webp");
-    --plan-marble-dark: url("./assets/plan-marble-grey-4k.webp");
-  }
-}
-
 @media (max-width: 680px) {
-  .workspace-shell.study-shell:has(.planning-page) {
-    --plan-marble-light: url("./assets/plan-marble-mobile.webp");
-    --plan-marble-dark: url("./assets/plan-marble-grey-mobile.webp");
-  }
-  .workspace-shell.study-shell:has(.planning-page)::before { height: 780px; }
   .plan-month-calendar .plan-date { justify-items: center; padding: 6px 1px; }
   .plan-month-count:not(:empty) { padding: .24em .2em; border-radius: 4px; text-align: center; overflow-wrap: anywhere; }
 }

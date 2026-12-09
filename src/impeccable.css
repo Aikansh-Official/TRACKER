@@ -367,8 +367,7 @@ textarea::placeholder {
 .back-button,
 .quiet-button,
 .routine-action,
-.pause-button,
-.export-button {
+.pause-button {
   border: 1px solid var(--tracker-line) !important;
   border-radius: var(--tracker-radius-control) !important;
   background: var(--tracker-surface) !important;
@@ -380,8 +379,7 @@ textarea::placeholder {
 .back-button:hover,
 .quiet-button:hover,
 .routine-action:hover,
-.pause-button:hover,
-.export-button:hover {
+.pause-button:hover {
   border-color: var(--tracker-accent) !important;
   color: var(--tracker-accent-hover) !important;
   transform: translateY(-1px) !important;
@@ -891,16 +889,14 @@ textarea::placeholder {
 }
 
 .capture-type,
-.calendar-type-switch,
-.studio-tabs {
+.calendar-type-switch {
   border: 1px solid var(--tracker-line) !important;
   border-radius: 12px !important;
   background: var(--tracker-bg-raised) !important;
 }
 
 .capture-type .selected,
-.calendar-type-switch .selected,
-.studio-tabs button.selected {
+.calendar-type-switch .selected {
   background: var(--tracker-surface-strong) !important;
   color: #f7f4ec !important;
 }
@@ -965,16 +961,6 @@ textarea::placeholder {
 .studio-score {
   width: 270px !important;
   padding: 24px !important;
-}
-
-.studio-tabs,
-.studio-section {
-  max-width: 1280px !important;
-}
-
-.studio-tabs {
-  top: 82px !important;
-  padding: 5px !important;
 }
 
 .studio-card,
@@ -1298,10 +1284,6 @@ textarea::placeholder {
 
   .studio-score {
     width: 100% !important;
-  }
-
-  .studio-tabs {
-    top: 8px !important;
   }
 
   .quick-capture-panel {
