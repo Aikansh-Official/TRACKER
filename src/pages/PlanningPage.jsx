@@ -93,10 +93,10 @@ export default function PlanningPage({ token, tasks, routines, todayTasks, loadi
     {loadError && <div role="alert" className="form-error"><p>{loadError}</p><button onClick={onRetry} disabled={loading}>{loading ? 'Loading…' : 'Try again'}</button></div>}
     {!editing && error && <p role="alert" className="form-error">{error}</p>}
     {view === 'week' && <WeekPlanner selectedDate={date} onSelectDate={setDate} tasks={tasks} routines={routines} token={token} onChanged={onChanged} notify={notify}/>}
-    <div className={`plan-layout ${view === 'week' ? 'plan-layout-week' : ''}`}>
-      {view !== 'week' && <PlanCalendar date={date} today={today} counts={counts} onDate={setDate} fullMonth={view === 'month'}/>}
+    <div className={`plan-layout plan-layout-${view}`}>
+      {view !== 'week' && <PlanCalendar date={date} today={today} counts={counts} onDate={setDate} monthView={view === 'month'} countsReady={!loading && !loadError}/>}
       <section className="plan-task-panel" aria-busy={loading || busy} aria-labelledby="planning-day-heading">
-        <header className="plan-task-heading"><h2 id="planning-day-heading">{date === today ? "Today's tasks" : 'Tasks for this day'}</h2>
+        <header className="plan-task-heading"><h2 id="planning-day-heading" aria-live="polite">{date === today ? "Today's tasks" : `Tasks for ${formatPlanDate(date)}`}</h2>
           {!loadError && !loading && selected.length > 0 && <span>{completed} of {selected.length} done</span>}
         </header>
       {selected.length > 0 && <div className="task-filters plan-task-filters" role="group" aria-label="Filter tasks">{[['all','All'],['pending','To do'],['done','Done']].map(([value,label]) => <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>{label}</button>)}</div>}

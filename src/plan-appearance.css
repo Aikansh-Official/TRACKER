@@ -1,0 +1,94 @@
+/* Keep the texture behind the planner so reading and input surfaces stay opaque. */
+.workspace-shell.study-shell:has(.planning-page) {
+  --plan-marble: url("./assets/plan-marble.webp");
+  --plan-canvas: #f6edf1;
+  --plan-veil: rgb(255 248 251 / 82%);
+  --plan-edge-veil: rgb(255 246 250 / 27%);
+  --plan-highlight: #f1dce6;
+  --plan-highlight-ink: #442736;
+  position: relative;
+  isolation: isolate;
+  background: var(--plan-canvas);
+}
+
+.workspace-shell.study-shell.dark:has(.planning-page) {
+  --plan-canvas: #21191f;
+  --plan-veil: rgb(28 20 27 / 88%);
+  --plan-edge-veil: rgb(28 20 27 / 56%);
+  --plan-highlight: #573347;
+  --plan-highlight-ink: #fbe6f0;
+}
+
+.workspace-shell.study-shell:has(.planning-page)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(650px, 64vw, 1060px);
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, transparent 53%, var(--plan-canvas)),
+    linear-gradient(102deg, var(--plan-veil) 3%, var(--plan-veil) 21%, var(--plan-edge-veil) 100%),
+    var(--plan-marble) center top / cover no-repeat;
+}
+
+.planning-page .plan-view-controls {
+  width: fit-content;
+  padding: 4px;
+  border: 1px solid var(--study-line);
+  border-radius: 999px;
+  background: var(--study-panel);
+}
+
+.planning-page .plan-view-controls button[aria-pressed="true"] {
+  background: var(--plan-highlight);
+  color: var(--plan-highlight-ink);
+}
+
+.workspace-shell.study-shell .plan-calendar-panel {
+  border-radius: var(--tracker-radius-card);
+}
+
+.planning-page .plan-layout-month { grid-template-columns: minmax(0, 1fr); }
+.planning-page .plan-month-summary {
+  margin: 5px 0 0;
+  color: var(--study-muted);
+  font-size: .8125rem;
+}
+
+.plan-month-calendar .plan-date-grid { gap: clamp(4px, .65vw, 10px); }
+.plan-month-calendar .plan-date {
+  min-height: clamp(52px, 5.8vw, 84px);
+  align-content: space-between;
+  justify-items: start;
+  gap: 2px;
+  border: 1px solid var(--study-line);
+  background: var(--study-canvas);
+  padding: clamp(5px, .8vw, 12px);
+}
+
+.plan-month-calendar .plan-date:hover { background: var(--plan-highlight); color: var(--plan-highlight-ink); }
+.plan-month-calendar .plan-date[aria-pressed="true"] { border-color: var(--study-purple); }
+.plan-month-count { line-height: 1.2; text-align: start; }
+.plan-month-count:not(:empty) {
+  border-radius: 20px;
+  padding: .32em .65em;
+  background: var(--plan-highlight);
+  color: var(--plan-highlight-ink);
+  font-weight: 650;
+}
+.plan-date[aria-pressed="true"] .plan-month-count:not(:empty) {
+  background: var(--workspace-on-ink);
+  color: var(--study-purple);
+}
+
+@media (min-width: 1800px), (min-width: 1050px) and (min-resolution: 1.5dppx) {
+  .workspace-shell.study-shell:has(.planning-page) { --plan-marble: url("./assets/plan-marble-4k.webp"); }
+}
+
+@media (max-width: 680px) {
+  .workspace-shell.study-shell:has(.planning-page) { --plan-marble: url("./assets/plan-marble-mobile.webp"); }
+  .workspace-shell.study-shell:has(.planning-page)::before { height: 780px; }
+  .plan-month-calendar .plan-date { justify-items: center; padding: 6px 1px; }
+  .plan-month-count:not(:empty) { padding: .24em .2em; border-radius: 4px; text-align: center; overflow-wrap: anywhere; }
+}

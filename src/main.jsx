@@ -28,3 +28,4 @@ import './study-workspace.css';
 import '@fontsource-variable/geist/wght.css';
 import './terminal-theme.css';
 import './workspace-appearance.css';
+import './plan-appearance.css';

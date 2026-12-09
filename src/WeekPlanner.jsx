@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { api, localDateKey } from './api.js';
-import { routineScheduledOn, shiftPlanningDate, visiblePlanningTask } from './planningModel.js';
+import { planningWeekStart, routineScheduledOn, shiftPlanningDate, visiblePlanningTask } from './planningModel.js';
 
-const mondayFor = date => { const day = new Date(`${date}T12:00:00`).getDay(); return shiftPlanningDate(date, -(day === 0 ? 6 : day - 1)); };
 const dayLabel = date => new Date(`${date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
 
 export function WeekPlanner({ tasks, routines, token, onChanged, notify, selectedDate, onSelectDate }) {
@@ -13,7 +12,7 @@ export function WeekPlanner({ tasks, routines, token, onChanged, notify, selecte
   const [error, setError] = useState('');
   const moveLock = useRef(false);
   const currentDate = selectedDate || fallbackDate;
-  const weekStart = mondayFor(currentDate);
+  const weekStart = planningWeekStart(currentDate);
   const days = Array.from({ length: 7 }, (_, index) => shiftPlanningDate(weekStart, index));
   const selectDate = date => { setFallbackDate(date); onSelectDate?.(date); };
 

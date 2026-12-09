@@ -9,3 +9,5 @@ The sphere uses original closed meshes and a compact WebP captured from the rest
 The workspace carries the landing page’s top navigation into every view. Plan, Subjects, and Chat stay visible. More opens the secondary tools and account controls. Use a clear page title, a fine divider, flat neutral surfaces, and a rounded ink button for the main action. Dark mode reverses the neutrals. Charts use contrasting values and line patterns, while errors and other semantic states retain their own cues.
 
 The task, subject, chat, routine, mood, and analytics screens retain their task-focused layouts. The ExamWithEase companion information, privacy, and terms pages share the site typography and neutral reading surfaces.
+
+Plan places a rose liquid-marble texture behind the heading and calendar, with opaque panels and a darker veil in dark mode. Daily plan uses a seven-day strip, Week shows the schedule, and Month gives the full calendar its own row with per-date task counts.

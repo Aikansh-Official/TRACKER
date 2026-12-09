@@ -11,6 +11,11 @@ export function shiftPlanningDate(date, amount, unit = 'day') {
   return `${String(value.getFullYear()).padStart(4, '0')}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`;
 }
 
+export function planningWeekStart(date) {
+  const day = new Date(`${date}T12:00:00`).getDay();
+  return shiftPlanningDate(date, -((day + 6) % 7));
+}
+
 export function routineScheduledOn(routine, date) {
   const day = new Date(`${date}T12:00:00`).getDay();
   if (routine.status !== 'ACTIVE' || (routine.startDate && date < routine.startDate) || (routine.endDate && date > routine.endDate) || (routine.pausedUntil && date <= routine.pausedUntil)) return false;

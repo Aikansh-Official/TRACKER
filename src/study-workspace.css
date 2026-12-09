@@ -277,7 +277,6 @@ body:has(.account-entry, .study-shell) { padding-bottom: 0; }
 .plan-date i { width: 4px; height: 4px; border-radius: 50%; }
 .plan-date .has-task { background: currentColor; }
 .plan-date small { font-size: .625rem; }
-.plan-week-strip { display: none; }
 .plan-jump { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
 .plan-jump label { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; color: var(--study-muted); font-size: .75rem; }
 .plan-jump input { min-height: 44px; max-width: 100%; padding: 6px 9px; }
@@ -339,9 +338,6 @@ body:has(.account-entry, .study-shell) { padding-bottom: 0; }
   .account-pane { padding: 36px 24px; }
   .account-form h1 { font-size: 1.85rem; }
   .plan-layout,.study-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
-  .plan-month-calendar:not(.is-expanded) { display: none; }
-  .plan-week-strip { display: block; }
-  .plan-week-strip .plan-date { min-height: 53px; }
 }
 @media (max-width: 480px) {
   .study-shell .workspace-page-container { padding: 21px 14px 96px; }
